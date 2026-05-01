@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="포스팅AI - 상품명만 입력하면 5초 만에 인스타그램, 스마트스토어, 네이버 블로그 포스팅을 자동 생성합니다." />
+  <title>포스팅AI — 소상공인을 위한 SNS 마케팅 자동화</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap');
+    body { font-family: 'Noto Sans KR', sans-serif; }
+    .gradient-bg { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+    .card-hover { transition: transform 0.2s, box-shadow 0.2s; }
+    .card-hover:hover { transform: translateY(-4px); box-shadow: 0 20px 40px rgba(0,0,0,0.12); }
+    .badge-popular {
+      background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+    .float-anim { animation: float 3s ease-in-out infinite; }
+  </style>
+</head>
+<body class="bg-white text-gray-800">
+
+  <!-- 네비게이션 -->
+  <nav class="fixed top-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-sm border-b border-gray-100">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <span class="text-2xl">✍️</span>
+        <span class="font-black text-xl text-purple-700">포스팅AI</span>
+      </div>
+      <div class="hidden md:flex items-center gap-8 text-sm font-medium text-gray-600">
+        <a href="#features" class="hover:text-purple-600 transition-colors">기능</a>
+        <a href="#pricing" class="hover:text-purple-600 transition-colors">가격</a>
+        <a href="#faq" class="hover:text-purple-600 transition-colors">FAQ</a>
+      </div>
+      <a href="app.html"
+         class="bg-purple-600 hover:bg-purple-700 text-white text-sm font-bold px-5 py-2.5 rounded-full transition-colors">
+        무료로 시작하기 →
+      </a>
+    </div>
+  </nav>
+
+  <!-- 히어로 섹션 -->
+  <section class="gradient-bg min-h-screen flex items-center pt-16">
+    <div class="max-w-6xl mx-auto px-4 py-20 text-center text-white">
+      <div class="inline-flex items-center gap-2 bg-white/20 backdrop-blur-sm rounded-full px-4 py-2 text-sm font-medium mb-8">
+        <span class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></span>
+        지금 바로 무료로 사용해보세요
+      </div>
+
+      <h1 class="text-5xl md:text-7xl font-black leading-tight mb-6">
+        상품명만 입력하면<br/>
+        <span class="text-yellow-300">5초</span>만에 완성
+      </h1>
+
+      <p class="text-xl md:text-2xl text-white/90 mb-4 max-w-2xl mx-auto">
+        인스타그램 · 스마트스토어 · 네이버 블로그<br/>
+        <strong>SNS 포스팅 3개를 동시에 자동 생성</strong>합니다
+      </p>
+
+      <p class="text-white/70 mb-12 text-lg">
+        매일 포스팅에 지친 소상공인을 위한 AI 마케팅 어시스턴트
+      </p>
+
+      <!-- 미리보기 카드 -->
+      <div class="float-anim bg-white/10 backdrop-blur-sm border border-white/30 rounded-2xl p-6 max-w-lg mx-auto mb-12 text-left">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-10 h-10 bg-gradient-to-br from-pink-400 to-purple-500 rounded-full flex items-center justify-center text-xl">🛍️</div>
+          <div>
+            <div class="font-bold text-sm">수제 핸드메이드 가죽 지갑</div>
+            <div class="text-white/60 text-xs">방금 생성됨 · 2.3초 소요</div>
+          </div>
+        </div>
+        <div class="text-sm text-white/80 leading-relaxed">
+          ✨ 진짜 가죽의 품격이란 이런 거야 💫<br/>
+          오랜 시간 손에 물들어 더 멋스러워지는 수제 가죽 지갑<br/>
+          ...<br/>
+          <span class="text-yellow-300">#수제지갑 #핸드메이드 #가죽공예 ...</span>
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-4 justify-center">
+        <a href="app.html"
+           class="bg-white text-purple-700 hover:bg-yellow-50 font-black text-lg px-10 py-4 rounded-full shadow-xl transition-all hover:scale-105">
+          🚀 무료로 5회 체험하기
+        </a>
+        <a href="#features"
+           class="border-2 border-white/50 text-white hover:bg-white/10 font-bold text-lg px-8 py-4 rounded-full transition-all">
+          기능 살펴보기 ↓
+        </a>
+      </div>
+
+      <p class="text-white/50 text-sm mt-6">신용카드 불필요 · 회원가입 즉시 사용</p>
+    </div>
+  </section>
+
+  <!-- 통계 배너 -->
+  <section class="bg-gray-50 py-12">
+    <div class="max-w-6xl mx-auto px-4">
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+        <div>
+          <div class="text-3xl font-black text-purple-700">1,200+</div>
+          <div class="text-gray-500 text-sm mt-1">소상공인 이용 중</div>
+        </div>
+        <div>
+          <div class="text-3xl font-black text-purple-700">48,000+</div>
+          <div class="text-gray-500 text-sm mt-1">포스팅 생성 완료</div>
+        </div>
+        <div>
+          <div class="text-3xl font-black text-purple-700">5초</div>
+          <div class="text-gray-500 text-sm mt-1">평균 생성 속도</div>
+        </div>
+        <div>
+          <div class="text-3xl font-black text-purple-700">4.9★</div>
+          <div class="text-gray-500 text-sm mt-1">사용자 만족도</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 기능 섹션 -->
+  <section id="features" class="py-24 bg-white">
+    <div class="max-w-6xl mx-auto px-4">
+      <div class="text-center mb-16">
+        <span class="text-purple-600 font-bold text-sm uppercase tracking-widest">핵심 기능</span>
+        <h2 class="text-4xl font-black mt-3 mb-4">3가지 플랫폼, 한 번에</h2>
+        <p class="text-gray-500 text-lg max-w-xl mx-auto">상품명과 설명을 입력하면 각 플랫폼에 최적화된 포스팅이 자동 생성됩니다</p>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-8">
+        <!-- 인스타그램 -->
+        <div class="card-hover bg-gradient-to-br from-pink-50 to-purple-50 rounded-2xl p-8 border border-pink-100">
+          <div class="text-5xl mb-5">📸</div>
+          <h3 class="text-xl font-black mb-3">인스타그램 캡션</h3>
+          <p class="text-gray-600 mb-5 leading-relaxed">감성적인 캡션 본문 + 인기 해시태그 30개를 한 번에 생성합니다. 팔로워 반응을 높이는 이모지와 CTA 문구까지.</p>
+          <ul class="space-y-2 text-sm text-gray-600">
+            <li class="flex items-center gap-2"><span class="text-green-500">✓</span> 톤앤매너 3종 선택 (친근/전문/유머)</li>
+            <li class="flex items-center gap-2"><span class="text-green-500">✓</span> 해시태그 30개 자동 생성</li>
+            <li class="flex items-center gap-2"><span class="text-green-500">✓</span> CTA 문구 포함</li>
+          </ul>
+        </div>
+
+        <!-- 스마트스토어 -->
+        <div class="card-hover bg-gradient-to-br from-green-50 to-teal-50 rounded-2xl p-8 border border-green-100">
+          <div class="text-5xl mb-5">🛒</div>
+          <h3 class="text-xl font-black mb-3">스마트스토어 상세</h3>
+          <p class="text-gray-600 mb-5 leading-relaxed">구매 전환율을 높이는 상품 상세 설명을 작성합니다. 핵심 포인트 강조, 배송 안내까지 자동 포함.</p>
+          <ul class="space-y-2 text-sm text-gray-600">
+            <li class="flex items-center gap-2"><span class="text-green-500">✓</span> ★ 핵심 포인트 3개 요약</li>
+            <li class="flex items-center gap-2"><span class="text-green-500">✓</span> 특징/장점 불릿 포인트</li>
+            <li class="flex items-center gap-2"><span class="text-green-500">✓</span> 배송·교환 안내 포함</li>
+          </ul>
+        </div>
+
+        <!-- 블로그 -->
+        <div class="card-hover bg-gradient-to-br from-blue-50 to-indigo-50 rounded-2xl p-8 border border-blue-100">
+          <div class="text-5xl mb-5">✍️</div>
+          <h3 class="text-xl font-black mb-3">네이버 블로그 포스트</h3>
+          <p class="text-gray-600 mb-5 leading-relaxed">SEO에 최적화된 블로그 포스트 초안을 작성합니다. 자연스러운 키워드 배치로 검색 노출을 높입니다.</p>
+          <ul class="space-y-2 text-sm text-gray-600">
+            <li class="flex items-center gap-2"><span class="text-green-500">✓</span> SEO 최적화 제목</li>
+            <li class="flex items-center gap-2"><span class="text-green-500">✓</span> 소제목 구조 자동 구성</li>
+            <li class="flex items-center gap-2"><span class="text-green-500">✓</span> 800~1200자 풍부한 내용</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 사용 방법 -->
+  <section class="py-24 bg-gray-50">
+    <div class="max-w-4xl mx-auto px-4">
+      <div class="text-center mb-16">
+        <h2 class="text-4xl font-black mb-4">사용법은 단 3단계</h2>
+        <p class="text-gray-500 text-lg">복잡한 설정 없이 바로 시작할 수 있어요</p>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-8">
+        <div class="text-center">
+          <div class="w-16 h-16 bg-purple-600 text-white text-2xl font-black rounded-2xl flex items-center justify-center mx-auto mb-5 shadow-lg shadow-purple-200">1</div>
+          <h3 class="font-black text-lg mb-2">상품 정보 입력</h3>
+          <p class="text-gray-500 text-sm leading-relaxed">상품명과 간단한 설명을 입력합니다. 어렵게 생각하지 마세요!</p>
+        </div>
+        <div class="text-center">
+          <div class="w-16 h-16 bg-purple-600 text-white text-2xl font-black rounded-2xl flex items-center justify-center mx-auto mb-5 shadow-lg shadow-purple-200">2</div>
+          <h3 class="font-black text-lg mb-2">톤 & 플랫폼 선택</h3>
+          <p class="text-gray-500 text-sm leading-relaxed">친근함, 전문성, 유머러스 중 원하는 톤을 고르고 포스팅할 플랫폼을 선택합니다.</p>
+        </div>
+        <div class="text-center">
+          <div class="w-16 h-16 bg-purple-600 text-white text-2xl font-black rounded-2xl flex items-center justify-center mx-auto mb-5 shadow-lg shadow-purple-200">3</div>
+          <h3 class="font-black text-lg mb-2">복사해서 붙여넣기</h3>
+          <p class="text-gray-500 text-sm leading-relaxed">5초 후 생성 완료! 복사 버튼 클릭 → 각 플랫폼에 바로 게시합니다.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 가격 섹션 -->
+  <section id="pricing" class="py-24 bg-white">
+    <div class="max-w-6xl mx-auto px-4">
+      <div class="text-center mb-16">
+        <span class="text-purple-600 font-bold text-sm uppercase tracking-widest">요금제</span>
+        <h2 class="text-4xl font-black mt-3 mb-4">투명한 가격, 숨겨진 비용 없음</h2>
+        <p class="text-gray-500 text-lg">언제든지 업그레이드하거나 취소할 수 있습니다</p>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+        <!-- Free -->
+        <div class="card-hover bg-white border-2 border-gray-200 rounded-2xl p-8">
+          <div class="mb-6">
+            <h3 class="font-black text-xl mb-1">Free</h3>
+            <div class="text-4xl font-black mb-1">무료</div>
+            <p class="text-gray-400 text-sm">시작은 공짜로!</p>
+          </div>
+          <ul class="space-y-3 mb-8 text-sm">
+            <li class="flex items-center gap-2 text-gray-700"><span class="text-green-500 font-bold">✓</span> 월 5회 포스팅 생성</li>
+            <li class="flex items-center gap-2 text-gray-700"><span class="text-green-500 font-bold">✓</span> 3개 플랫폼 모두 지원</li>
+            <li class="flex items-center gap-2 text-gray-700"><span class="text-green-500 font-bold">✓</span> 톤앤매너 3종</li>
+            <li class="flex items-center gap-2 text-gray-300"><span>✗</span> 우선 생성 큐</li>
+            <li class="flex items-center gap-2 text-gray-300"><span>✗</span> 이메일 지원</li>
+          </ul>
+          <a href="app.html" class="block text-center bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold py-3 rounded-xl transition-colors">
+            무료로 시작
+          </a>
+        </div>
+
+        <!-- Pro -->
+        <div class="card-hover bg-purple-700 text-white rounded-2xl p-8 relative shadow-2xl shadow-purple-300">
+          <div class="absolute -top-4 left-1/2 -translate-x-1/2">
+            <span class="badge-popular text-white text-xs font-black px-4 py-1.5 rounded-full shadow-lg">🔥 가장 인기</span>
+          </div>
+          <div class="mb-6">
+            <h3 class="font-black text-xl mb-1">Pro</h3>
+            <div class="flex items-baseline gap-1 mb-1">
+              <span class="text-4xl font-black">₩19,900</span>
+              <span class="text-white/60">/월</span>
+            </div>
+            <p class="text-purple-200 text-sm">월 200회 생성</p>
+          </div>
+          <ul class="space-y-3 mb-8 text-sm">
+            <li class="flex items-center gap-2"><span class="text-yellow-300 font-bold">✓</span> 월 200회 포스팅 생성</li>
+            <li class="flex items-center gap-2"><span class="text-yellow-300 font-bold">✓</span> 3개 플랫폼 모두 지원</li>
+            <li class="flex items-center gap-2"><span class="text-yellow-300 font-bold">✓</span> 톤앤매너 3종</li>
+            <li class="flex items-center gap-2"><span class="text-yellow-300 font-bold">✓</span> 우선 생성 큐</li>
+            <li class="flex items-center gap-2"><span class="text-yellow-300 font-bold">✓</span> 이메일 지원</li>
+          </ul>
+          <a href="app.html?plan=pro" class="block text-center bg-white text-purple-700 hover:bg-yellow-50 font-black py-3 rounded-xl transition-colors">
+            Pro 시작하기
+          </a>
+        </div>
+
+        <!-- Business -->
+        <div class="card-hover bg-white border-2 border-gray-200 rounded-2xl p-8">
+          <div class="mb-6">
+            <h3 class="font-black text-xl mb-1">Business</h3>
+            <div class="flex items-baseline gap-1 mb-1">
+              <span class="text-4xl font-black">₩49,900</span>
+              <span class="text-gray-400">/월</span>
+            </div>
+            <p class="text-gray-400 text-sm">월 1,000회 생성</p>
+          </div>
+          <ul class="space-y-3 mb-8 text-sm">
+            <li class="flex items-center gap-2 text-gray-700"><span class="text-green-500 font-bold">✓</span> 월 1,000회 포스팅 생성</li>
+            <li class="flex items-center gap-2 text-gray-700"><span class="text-green-500 font-bold">✓</span> 3개 플랫폼 모두 지원</li>
+            <li class="flex items-center gap-2 text-gray-700"><span class="text-green-500 font-bold">✓</span> 톤앤매너 3종</li>
+            <li class="flex items-center gap-2 text-gray-700"><span class="text-green-500 font-bold">✓</span> 최우선 생성 큐</li>
+            <li class="flex items-center gap-2 text-gray-700"><span class="text-green-500 font-bold">✓</span> 카카오톡 전용 지원</li>
+          </ul>
+          <a href="app.html?plan=business" class="block text-center bg-gray-900 hover:bg-gray-700 text-white font-bold py-3 rounded-xl transition-colors">
+            Business 시작
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 후기 섹션 -->
+  <section class="py-24 bg-gray-50">
+    <div class="max-w-6xl mx-auto px-4">
+      <div class="text-center mb-16">
+        <h2 class="text-4xl font-black mb-4">실제 사용 후기</h2>
+      </div>
+      <div class="grid md:grid-cols-3 gap-6">
+        <div class="bg-white rounded-2xl p-6 shadow-sm">
+          <div class="flex gap-1 mb-3 text-yellow-400">★★★★★</div>
+          <p class="text-gray-700 leading-relaxed mb-4 text-sm">"매일 저녁 인스타 포스팅하는 게 진짜 힘들었는데... 이제 5초만에 뚝딱 나오니까 너무 편해요. 해시태그도 잘 뽑아줘서 방문자도 늘었어요!"</p>
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 bg-pink-100 rounded-full flex items-center justify-center text-lg">👩</div>
+            <div>
+              <div class="font-bold text-sm">김민지님</div>
+              <div class="text-gray-400 text-xs">핸드메이드 악세사리 쇼핑몰</div>
+            </div>
+          </div>
+        </div>
+        <div class="bg-white rounded-2xl p-6 shadow-sm">
+          <div class="flex gap-1 mb-3 text-yellow-400">★★★★★</div>
+          <p class="text-gray-700 leading-relaxed mb-4 text-sm">"스마트스토어 상세페이지 쓰는 거 정말 고역이었는데, 이 서비스로 처음 써봤는데 퀄리티가 생각보다 훨씬 좋네요. 전환율도 올라간 것 같아요."</p>
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center text-lg">👨</div>
+            <div>
+              <div class="font-bold text-sm">박준혁님</div>
+              <div class="text-gray-400 text-xs">유기농 식품 스마트스토어</div>
+            </div>
+          </div>
+        </div>
+        <div class="bg-white rounded-2xl p-6 shadow-sm">
+          <div class="flex gap-1 mb-3 text-yellow-400">★★★★★</div>
+          <p class="text-gray-700 leading-relaxed mb-4 text-sm">"블로그 포스트까지 자동으로 써주는 거 몰랐어요. 덕분에 네이버 블로그도 다시 활성화했고, SEO 효과 보고 있습니다. Pro 플랜 완전 추천!"</p>
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center text-lg">👩</div>
+            <div>
+              <div class="font-bold text-sm">이수연님</div>
+              <div class="text-gray-400 text-xs">홈카페 베이커리</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq" class="py-24 bg-white">
+    <div class="max-w-3xl mx-auto px-4">
+      <div class="text-center mb-16">
+        <h2 class="text-4xl font-black mb-4">자주 묻는 질문</h2>
+      </div>
+      <div class="space-y-4">
+        <details class="border border-gray-200 rounded-xl p-6 group">
+          <summary class="font-bold cursor-pointer flex justify-between items-center">
+            무료 플랜은 정말 무료인가요?
+            <span class="text-gray-400 group-open:rotate-180 transition-transform">▼</span>
+          </summary>
+          <p class="mt-4 text-gray-600 leading-relaxed">네, 완전 무료입니다. 신용카드 등록 없이 매월 5회 포스팅을 생성할 수 있습니다. 더 많이 사용하고 싶으시면 Pro 플랜으로 업그레이드하시면 됩니다.</p>
+        </details>
+        <details class="border border-gray-200 rounded-xl p-6 group">
+          <summary class="font-bold cursor-pointer flex justify-between items-center">
+            생성된 포스팅 품질이 어느 정도인가요?
+            <span class="text-gray-400 group-open:rotate-180 transition-transform">▼</span>
+          </summary>
+          <p class="mt-4 text-gray-600 leading-relaxed">최신 Claude AI 모델을 사용하여 실제 마케터 수준의 한국어 카피를 생성합니다. 다만 AI가 생성한 초안이므로, 상품 특성에 맞게 약간의 수정을 추가하시면 더욱 완성도 높은 포스팅이 됩니다.</p>
+        </details>
+        <details class="border border-gray-200 rounded-xl p-6 group">
+          <summary class="font-bold cursor-pointer flex justify-between items-center">
+            구독을 언제든 취소할 수 있나요?
+            <span class="text-gray-400 group-open:rotate-180 transition-transform">▼</span>
+          </summary>
+          <p class="mt-4 text-gray-600 leading-relaxed">네, 언제든 취소 가능합니다. 취소하시면 현재 결제 기간이 끝날 때까지 Pro/Business 기능을 계속 사용할 수 있고, 이후 자동으로 Free 플랜으로 전환됩니다.</p>
+        </details>
+        <details class="border border-gray-200 rounded-xl p-6 group">
+          <summary class="font-bold cursor-pointer flex justify-between items-center">
+            어떤 업종에 가장 잘 맞나요?
+            <span class="text-gray-400 group-open:rotate-180 transition-transform">▼</span>
+          </summary>
+          <p class="mt-4 text-gray-600 leading-relaxed">의류, 식품, 화장품, 공예품, 인테리어 소품, 반려동물 용품 등 실물 상품을 판매하는 소상공인에게 특히 효과적입니다. 서비스 업종(카페, 미용실 등)에도 잘 작동합니다.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- 최종 CTA -->
+  <section class="gradient-bg py-24 text-white text-center">
+    <div class="max-w-3xl mx-auto px-4">
+      <h2 class="text-4xl md:text-5xl font-black mb-6">지금 바로 시작하세요</h2>
+      <p class="text-white/80 text-xl mb-10">5초 만에 3개 플랫폼 포스팅 완성<br/>무료로 5회 체험 후 마음에 들면 업그레이드</p>
+      <a href="app.html"
+         class="inline-block bg-white text-purple-700 hover:bg-yellow-50 font-black text-xl px-12 py-5 rounded-full shadow-2xl transition-all hover:scale-105">
+        🚀 지금 무료로 시작하기
+      </a>
+    </div>
+  </section>
+
+  <!-- 푸터 -->
+  <footer class="bg-gray-900 text-white py-12">
+    <div class="max-w-6xl mx-auto px-4">
+      <div class="flex flex-col md:flex-row justify-between items-center gap-6">
+        <div class="flex items-center gap-2">
+          <span class="text-2xl">✍️</span>
+          <span class="font-black text-lg">포스팅AI</span>
+        </div>
+        <div class="flex gap-6 text-sm text-gray-400">
+          <a href="#" class="hover:text-white transition-colors">이용약관</a>
+          <a href="#" class="hover:text-white transition-colors">개인정보처리방침</a>
+          <a href="mailto:support@posting-ai.kr" class="hover:text-white transition-colors">문의하기</a>
+        </div>
+        <div class="text-gray-500 text-sm">© 2026 포스팅AI. All rights reserved.</div>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>

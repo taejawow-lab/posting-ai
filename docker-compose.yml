@@ -1,0 +1,39 @@
+version: '3.8'
+
+services:
+  posting-ai-backend:
+    build: ./backend
+    container_name: posting-ai-backend
+    ports:
+      - "5020:8000"
+    env_file: .env
+    environment:
+      - FRONTEND_URL=${FRONTEND_URL:-http://localhost:5021}
+      - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-http://localhost:5021,https://posting-ai.taekm33.org}
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    networks:
+      - posting-ai-net
+
+  posting-ai-frontend:
+    image: nginx:alpine
+    container_name: posting-ai-frontend
+    ports:
+      - "5021:80"
+    volumes:
+      - ./frontend:/usr/share/nginx/html:ro
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    restart: unless-stopped
+    depends_on:
+      - posting-ai-backend
+    networks:
+      - posting-ai-net
+
+networks:
+  posting-ai-net:
+    driver: bridge

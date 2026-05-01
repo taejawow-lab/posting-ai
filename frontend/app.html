@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>포스팅AI — 포스팅 생성</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap');
+    body { font-family: 'Noto Sans KR', sans-serif; }
+    .tab-active { background: #7c3aed; color: white; }
+    .tab-inactive { background: #f3f4f6; color: #6b7280; }
+    .result-box { white-space: pre-wrap; word-break: break-word; }
+    .spinner { animation: spin 1s linear infinite; }
+    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    .gradient-border {
+      background: linear-gradient(white, white) padding-box,
+                  linear-gradient(135deg, #667eea, #764ba2) border-box;
+      border: 2px solid transparent;
+    }
+    .copy-toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+      background: #1f2937; color: white; padding: 12px 24px;
+      border-radius: 50px; font-size: 14px; font-weight: 600;
+      opacity: 0; transition: opacity 0.3s; pointer-events: none; z-index: 9999;
+    }
+    .copy-toast.show { opacity: 1; }
+  </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+
+  <!-- 토스트 메시지 -->
+  <div id="copyToast" class="copy-toast">복사되었습니다!</div>
+
+  <!-- 네비게이션 -->
+  <nav class="bg-white border-b border-gray-100 sticky top-0 z-40">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+      <a href="index.html" class="flex items-center gap-2">
+        <span class="text-2xl">✍️</span>
+        <span class="font-black text-xl text-purple-700">포스팅AI</span>
+      </a>
+      <!-- 사용량 표시 -->
+      <div id="usageDisplay" class="flex items-center gap-3">
+        <div class="text-sm text-gray-500">
+          이번 달 사용:
+          <span id="usageCount" class="font-bold text-gray-800">-</span>
+          /
+          <span id="usageLimit" class="font-bold text-gray-800">-</span>
+        </div>
+        <div id="upgradeBtn" class="hidden">
+          <a href="index.html#pricing"
+             class="bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold px-3 py-1.5 rounded-full transition-colors">
+            업그레이드
+          </a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- 메인 컨텐츠 -->
+  <main class="max-w-6xl mx-auto px-4 py-8">
+    <div class="grid lg:grid-cols-5 gap-8">
+
+      <!-- 왼쪽: 입력 폼 (2/5) -->
+      <div class="lg:col-span-2">
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 sticky top-24">
+          <h1 class="font-black text-xl mb-6 text-gray-900">포스팅 생성</h1>
+
+          <form id="generateForm" class="space-y-5">
+
+            <!-- 상품명 -->
+            <div>
+              <label class="block text-sm font-bold text-gray-700 mb-2">
+                상품명 <span class="text-red-500">*</span>
+              </label>
+              <input
+                id="productName"
+                type="text"
+                placeholder="예: 수제 핸드메이드 가죽 지갑"
+                maxlength="100"
+                class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-purple-400 focus:ring-2 focus:ring-purple-100 transition-all"
+                required
+              />
+              <div class="flex justify-end mt-1">
+                <span id="nameCount" class="text-xs text-gray-400">0/100</span>
+              </div>
+            </div>
+
+            <!-- 상품 설명 -->
+            <div>
+              <label class="block text-sm font-bold text-gray-700 mb-2">
+                상품 설명 <span class="text-red-500">*</span>
+              </label>
+              <textarea
+                id="productDesc"
+                rows="5"
+                placeholder="예: 이탈리아산 풀그레인 소가죽 사용. 수작업 재봉. 카드 4장, 지폐 수납. 나이가 들수록 멋스러워지는 빈티지 브라운 컬러. 선물용 포장 가능."
+                maxlength="2000"
+                class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-purple-400 focus:ring-2 focus:ring-purple-100 transition-all resize-none"
+                required
+              ></textarea>
+              <div class="flex justify-end mt-1">
+                <span id="descCount" class="text-xs text-gray-400">0/2000</span>
+              </div>
+            </div>
+
+            <!-- 톤 선택 -->
+            <div>
+              <label class="block text-sm font-bold text-gray-700 mb-3">
+                톤앤매너
+              </label>
+              <div class="grid grid-cols-3 gap-2">
+                <label class="cursor-pointer">
+                  <input type="radio" name="tone" value="친근함" class="hidden" checked />
+                  <div class="tone-btn border-2 border-purple-500 bg-purple-50 text-purple-700 text-center text-xs font-bold py-2.5 rounded-xl transition-all">
+                    😊 친근함
+                  </div>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="radio" name="tone" value="전문성" class="hidden" />
+                  <div class="tone-btn border-2 border-gray-200 bg-white text-gray-600 text-center text-xs font-bold py-2.5 rounded-xl transition-all">
+                    💼 전문성
+                  </div>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="radio" name="tone" value="유머러스" class="hidden" />
+                  <div class="tone-btn border-2 border-gray-200 bg-white text-gray-600 text-center text-xs font-bold py-2.5 rounded-xl transition-all">
+                    😄 유머러스
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <!-- 플랫폼 선택 -->
+            <div>
+              <label class="block text-sm font-bold text-gray-700 mb-3">
+                생성할 플랫폼
+              </label>
+              <div class="space-y-2">
+                <label class="flex items-center gap-3 cursor-pointer p-3 rounded-xl border border-gray-200 hover:border-purple-300 transition-colors">
+                  <input type="checkbox" name="platform" value="instagram" class="platform-check accent-purple-600 w-4 h-4" checked />
+                  <span class="text-sm font-medium">📸 인스타그램 캡션 + 해시태그</span>
+                </label>
+                <label class="flex items-center gap-3 cursor-pointer p-3 rounded-xl border border-gray-200 hover:border-purple-300 transition-colors">
+                  <input type="checkbox" name="platform" value="smartstore" class="platform-check accent-purple-600 w-4 h-4" checked />
+                  <span class="text-sm font-medium">🛒 스마트스토어 상품 상세</span>
+                </label>
+                <label class="flex items-center gap-3 cursor-pointer p-3 rounded-xl border border-gray-200 hover:border-purple-300 transition-colors">
+                  <input type="checkbox" name="platform" value="blog" class="platform-check accent-purple-600 w-4 h-4" checked />
+                  <span class="text-sm font-medium">✍️ 네이버 블로그 포스트</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- 생성 버튼 -->
+            <button
+              id="generateBtn"
+              type="submit"
+              class="w-full bg-purple-600 hover:bg-purple-700 disabled:bg-gray-300 disabled:cursor-not-allowed text-white font-black text-base py-4 rounded-xl transition-all shadow-lg shadow-purple-200"
+            >
+              <span id="btnText">✨ 포스팅 생성하기</span>
+              <span id="btnSpinner" class="hidden items-center gap-2">
+                <svg class="spinner w-5 h-5" fill="none" viewBox="0 0 24 24">
+                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
+                </svg>
+                AI가 작성 중...
+              </span>
+            </button>
+
+            <!-- 에러 메시지 -->
+            <div id="errorMsg" class="hidden bg-red-50 border border-red-200 rounded-xl p-4 text-sm text-red-700"></div>
+
+          </form>
+        </div>
+      </div>
+
+      <!-- 오른쪽: 결과 영역 (3/5) -->
+      <div class="lg:col-span-3">
+
+        <!-- 빈 상태 -->
+        <div id="emptyState" class="bg-white rounded-2xl shadow-sm border border-gray-100 p-16 text-center">
+          <div class="text-6xl mb-4">✍️</div>
+          <h2 class="font-black text-xl text-gray-800 mb-2">포스팅을 생성해보세요</h2>
+          <p class="text-gray-400 text-sm leading-relaxed">
+            상품명과 설명을 입력하고<br/>
+            생성 버튼을 눌러주세요
+          </p>
+        </div>
+
+        <!-- 로딩 상태 -->
+        <div id="loadingState" class="hidden bg-white rounded-2xl shadow-sm border border-gray-100 p-16 text-center">
+          <div class="flex items-center justify-center mb-6">
+            <svg class="spinner w-12 h-12 text-purple-600" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
+            </svg>
+          </div>
+          <h2 class="font-black text-xl text-gray-800 mb-2">AI가 포스팅을 작성 중입니다</h2>
+          <p class="text-gray-400 text-sm">보통 5~10초 소요됩니다...</p>
+          <div id="loadingTips" class="mt-6 text-xs text-gray-400 max-w-xs mx-auto">
+            💡 좋은 포스팅 팁: 상품 설명이 구체적일수록 더 좋은 카피가 생성됩니다
+          </div>
+        </div>
+
+        <!-- 결과 영역 -->
+        <div id="resultArea" class="hidden space-y-4">
+
+          <!-- 성공 배지 -->
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-3 h-3 bg-green-400 rounded-full"></span>
+              <span class="font-bold text-sm text-gray-700">생성 완료!</span>
+            </div>
+            <button onclick="copyAll()" class="text-xs text-purple-600 hover:text-purple-800 font-bold border border-purple-200 px-3 py-1.5 rounded-full transition-colors">
+              전체 복사
+            </button>
+          </div>
+
+          <!-- 탭 -->
+          <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+            <div class="flex border-b border-gray-100">
+              <button onclick="switchTab('instagram')" id="tab-instagram"
+                class="tab-btn flex-1 py-4 text-sm font-bold transition-all tab-active">
+                📸 인스타그램
+              </button>
+              <button onclick="switchTab('smartstore')" id="tab-smartstore"
+                class="tab-btn flex-1 py-4 text-sm font-bold transition-all tab-inactive">
+                🛒 스마트스토어
+              </button>
+              <button onclick="switchTab('blog')" id="tab-blog"
+                class="tab-btn flex-1 py-4 text-sm font-bold transition-all tab-inactive">
+                ✍️ 블로그
+              </button>
+            </div>
+
+            <!-- 인스타그램 -->
+            <div id="content-instagram" class="p-6">
+              <div class="flex justify-between items-center mb-3">
+                <span class="text-xs font-bold text-gray-500 uppercase tracking-wide">인스타그램 캡션 + 해시태그</span>
+                <button onclick="copyText('instagram')" class="text-xs bg-gray-100 hover:bg-purple-100 hover:text-purple-700 text-gray-600 font-bold px-3 py-1.5 rounded-full transition-colors">
+                  복사
+                </button>
+              </div>
+              <div id="result-instagram" class="result-box text-sm text-gray-700 leading-relaxed bg-gray-50 rounded-xl p-4 min-h-32">
+                <!-- 결과 삽입 -->
+              </div>
+            </div>
+
+            <!-- 스마트스토어 -->
+            <div id="content-smartstore" class="p-6 hidden">
+              <div class="flex justify-between items-center mb-3">
+                <span class="text-xs font-bold text-gray-500 uppercase tracking-wide">스마트스토어 상품 상세 설명</span>
+                <button onclick="copyText('smartstore')" class="text-xs bg-gray-100 hover:bg-purple-100 hover:text-purple-700 text-gray-600 font-bold px-3 py-1.5 rounded-full transition-colors">
+                  복사
+                </button>
+              </div>
+              <div id="result-smartstore" class="result-box text-sm text-gray-700 leading-relaxed bg-gray-50 rounded-xl p-4 min-h-32">
+                <!-- 결과 삽입 -->
+              </div>
+            </div>
+
+            <!-- 블로그 -->
+            <div id="content-blog" class="p-6 hidden">
+              <div class="flex justify-between items-center mb-3">
+                <span class="text-xs font-bold text-gray-500 uppercase tracking-wide">네이버 블로그 포스트 초안</span>
+                <button onclick="copyText('blog')" class="text-xs bg-gray-100 hover:bg-purple-100 hover:text-purple-700 text-gray-600 font-bold px-3 py-1.5 rounded-full transition-colors">
+                  복사
+                </button>
+              </div>
+              <div id="result-blog" class="result-box text-sm text-gray-700 leading-relaxed bg-gray-50 rounded-xl p-4 min-h-32">
+                <!-- 결과 삽입 -->
+              </div>
+            </div>
+          </div>
+
+          <!-- 재생성 버튼 -->
+          <button onclick="document.getElementById('generateForm').requestSubmit()"
+            class="w-full border-2 border-purple-200 text-purple-600 hover:bg-purple-50 font-bold py-3 rounded-xl transition-colors text-sm">
+            🔄 다시 생성하기
+          </button>
+
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- 사용량 초과 모달 -->
+  <div id="limitModal" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 hidden">
+    <div class="bg-white rounded-2xl p-8 max-w-md mx-4 text-center shadow-2xl">
+      <div class="text-5xl mb-4">😅</div>
+      <h2 class="font-black text-xl mb-3">이번 달 사용량을 모두 소진했어요</h2>
+      <p class="text-gray-500 text-sm leading-relaxed mb-6">
+        무료 플랜은 월 5회 제한입니다.<br/>
+        Pro 플랜으로 업그레이드하면 월 200회 사용 가능합니다!
+      </p>
+      <div class="space-y-3">
+        <a href="index.html#pricing"
+           class="block bg-purple-600 hover:bg-purple-700 text-white font-black py-3 rounded-xl transition-colors">
+          Pro 플랜 시작하기 — ₩19,900/월
+        </a>
+        <button onclick="document.getElementById('limitModal').classList.add('hidden')"
+          class="block w-full text-gray-400 text-sm hover:text-gray-600 transition-colors py-2">
+          다음에 업그레이드할게요
+        </button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  // ──────────────────────────────────────────────
+  // 설정
+  // ──────────────────────────────────────────────
+  const API_BASE = window.location.hostname === 'localhost'
+    ? 'http://localhost:8000'
+    : 'https://posting-ai-api.taekm33.org';
+
+  // 임시 user_id (실제 서비스에선 Supabase Auth 연동)
+  let userId = localStorage.getItem('posting_ai_user_id');
+  if (!userId) {
+    userId = 'demo_' + Math.random().toString(36).slice(2, 11);
+    localStorage.setItem('posting_ai_user_id', userId);
+  }
+
+  let currentResults = {};
+  let activeTab = 'instagram';
+
+  // 로딩 팁 로테이션
+  const tips = [
+    '💡 상품 설명이 구체적일수록 더 좋은 카피가 생성됩니다',
+    '💡 경쟁 상품과의 차별점을 설명에 포함해보세요',
+    '💡 타깃 고객층을 설명에 언급하면 더 맞춤화됩니다',
+    '💡 생성 후 약간의 수정을 더하면 완성도가 올라가요',
+  ];
+  let tipIndex = 0;
+  let tipInterval = null;
+
+  // ──────────────────────────────────────────────
+  // 초기화
+  // ──────────────────────────────────────────────
+  document.addEventListener('DOMContentLoaded', () => {
+    loadUsage();
+    setupToneButtons();
+    setupCharCount();
+  });
+
+  async function loadUsage() {
+    try {
+      const res = await fetch(`${API_BASE}/user/usage?user_id=${encodeURIComponent(userId)}`);
+      if (!res.ok) return;
+      const data = await res.json();
+      updateUsageDisplay(data.usage);
+    } catch (e) {
+      // 네트워크 오류 시 무시
+    }
+  }
+
+  function updateUsageDisplay(usage) {
+    if (!usage) return;
+    document.getElementById('usageCount').textContent = usage.usage_count;
+    document.getElementById('usageLimit').textContent = usage.plan_limit;
+
+    if (usage.plan === 'free' && usage.remaining <= 2) {
+      document.getElementById('upgradeBtn').classList.remove('hidden');
+    }
+  }
+
+  function setupToneButtons() {
+    document.querySelectorAll('input[name="tone"]').forEach(radio => {
+      radio.addEventListener('change', () => {
+        document.querySelectorAll('.tone-btn').forEach(btn => {
+          btn.classList.remove('border-purple-500', 'bg-purple-50', 'text-purple-700');
+          btn.classList.add('border-gray-200', 'bg-white', 'text-gray-600');
+        });
+        const selected = radio.closest('label').querySelector('.tone-btn');
+        selected.classList.remove('border-gray-200', 'bg-white', 'text-gray-600');
+        selected.classList.add('border-purple-500', 'bg-purple-50', 'text-purple-700');
+      });
+    });
+  }
+
+  function setupCharCount() {
+    const nameInput = document.getElementById('productName');
+    const descInput = document.getElementById('productDesc');
+
+    nameInput.addEventListener('input', () => {
+      document.getElementById('nameCount').textContent = `${nameInput.value.length}/100`;
+    });
+    descInput.addEventListener('input', () => {
+      document.getElementById('descCount').textContent = `${descInput.value.length}/2000`;
+    });
+  }
+
+  // ──────────────────────────────────────────────
+  // 폼 제출
+  // ──────────────────────────────────────────────
+  document.getElementById('generateForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    await generatePosting();
+  });
+
+  async function generatePosting() {
+    const productName = document.getElementById('productName').value.trim();
+    const description = document.getElementById('productDesc').value.trim();
+    const tone = document.querySelector('input[name="tone"]:checked').value;
+
+    // 선택된 플랫폼
+    const selectedPlatforms = [...document.querySelectorAll('.platform-check:checked')]
+      .map(cb => cb.value);
+
+    if (!productName) {
+      showError('상품명을 입력해주세요.');
+      return;
+    }
+    if (!description) {
+      showError('상품 설명을 입력해주세요.');
+      return;
+    }
+    if (selectedPlatforms.length === 0) {
+      showError('최소 하나의 플랫폼을 선택해주세요.');
+      return;
+    }
+
+    // UI 로딩 상태
+    setLoading(true);
+    hideError();
+
+    // 플랫폼이 1개면 해당 플랫폼만, 3개면 null(전체)
+    const platform = selectedPlatforms.length === 1 ? selectedPlatforms[0] : null;
+
+    try {
+      const response = await fetch(`${API_BASE}/generate`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          product_name: productName,
+          description: description,
+          tone: tone,
+          platform: platform,
+          user_id: userId,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        if (response.status === 429) {
+          document.getElementById('limitModal').classList.remove('hidden');
+          setLoading(false);
+          return;
+        }
+        throw new Error(data.detail?.message || data.detail || '포스팅 생성 중 오류가 발생했습니다.');
+      }
+
+      // 결과 표시
+      currentResults = data.data;
+      showResults(currentResults, selectedPlatforms);
+      updateUsageDisplay(data.usage);
+
+    } catch (err) {
+      showError(err.message || '네트워크 오류가 발생했습니다. 잠시 후 다시 시도해주세요.');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  function showResults(results, selectedPlatforms) {
+    document.getElementById('emptyState').classList.add('hidden');
+    document.getElementById('loadingState').classList.add('hidden');
+    document.getElementById('resultArea').classList.remove('hidden');
+
+    // 탭 가시성 설정
+    ['instagram', 'smartstore', 'blog'].forEach(p => {
+      const tab = document.getElementById(`tab-${p}`);
+      if (selectedPlatforms.includes(p) || !selectedPlatforms.length) {
+        tab.classList.remove('hidden');
+        if (results[p]) {
+          document.getElementById(`result-${p}`).textContent = results[p];
+        }
+      } else {
+        tab.classList.add('hidden');
+      }
+    });
+
+    // 첫 번째 활성 탭으로 전환
+    const firstTab = selectedPlatforms[0] || 'instagram';
+    switchTab(firstTab);
+  }
+
+  // ──────────────────────────────────────────────
+  // 탭 전환
+  // ──────────────────────────────────────────────
+  function switchTab(platform) {
+    activeTab = platform;
+
+    ['instagram', 'smartstore', 'blog'].forEach(p => {
+      const tab = document.getElementById(`tab-${p}`);
+      const content = document.getElementById(`content-${p}`);
+
+      if (p === platform) {
+        tab.classList.add('tab-active');
+        tab.classList.remove('tab-inactive');
+        content.classList.remove('hidden');
+      } else {
+        tab.classList.remove('tab-active');
+        tab.classList.add('tab-inactive');
+        content.classList.add('hidden');
+      }
+    });
+  }
+
+  // ──────────────────────────────────────────────
+  // 복사 기능
+  // ──────────────────────────────────────────────
+  function copyText(platform) {
+    const text = document.getElementById(`result-${platform}`).textContent;
+    if (!text) return;
+
+    navigator.clipboard.writeText(text).then(() => {
+      showCopyToast(`${platform === 'instagram' ? '인스타그램' : platform === 'smartstore' ? '스마트스토어' : '블로그'} 포스팅이 복사되었습니다!`);
+    }).catch(() => {
+      // 폴백: 텍스트 영역 방식
+      const el = document.createElement('textarea');
+      el.value = text;
+      document.body.appendChild(el);
+      el.select();
+      document.execCommand('copy');
+      document.body.removeChild(el);
+      showCopyToast('복사되었습니다!');
+    });
+  }
+
+  function copyAll() {
+    const parts = [];
+    if (currentResults.instagram) parts.push(`[인스타그램]\n${currentResults.instagram}`);
+    if (currentResults.smartstore) parts.push(`[스마트스토어]\n${currentResults.smartstore}`);
+    if (currentResults.blog) parts.push(`[네이버 블로그]\n${currentResults.blog}`);
+
+    const allText = parts.join('\n\n' + '─'.repeat(40) + '\n\n');
+    navigator.clipboard.writeText(allText).then(() => {
+      showCopyToast('전체 포스팅이 복사되었습니다!');
+    });
+  }
+
+  function showCopyToast(msg) {
+    const toast = document.getElementById('copyToast');
+    toast.textContent = msg;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2500);
+  }
+
+  // ──────────────────────────────────────────────
+  // UI 헬퍼
+  // ──────────────────────────────────────────────
+  function setLoading(isLoading) {
+    const btn = document.getElementById('generateBtn');
+    const btnText = document.getElementById('btnText');
+    const btnSpinner = document.getElementById('btnSpinner');
+
+    if (isLoading) {
+      btn.disabled = true;
+      btnText.classList.add('hidden');
+      btnSpinner.classList.remove('hidden');
+      btnSpinner.classList.add('flex');
+
+      document.getElementById('emptyState').classList.add('hidden');
+      document.getElementById('resultArea').classList.add('hidden');
+      document.getElementById('loadingState').classList.remove('hidden');
+
+      // 팁 로테이션
+      tipInterval = setInterval(() => {
+        tipIndex = (tipIndex + 1) % tips.length;
+        document.getElementById('loadingTips').textContent = tips[tipIndex];
+      }, 3000);
+
+    } else {
+      btn.disabled = false;
+      btnText.classList.remove('hidden');
+      btnSpinner.classList.add('hidden');
+      btnSpinner.classList.remove('flex');
+      document.getElementById('loadingState').classList.add('hidden');
+
+      clearInterval(tipInterval);
+    }
+  }
+
+  function showError(msg) {
+    const el = document.getElementById('errorMsg');
+    el.textContent = msg;
+    el.classList.remove('hidden');
+    document.getElementById('emptyState').classList.remove('hidden');
+    document.getElementById('resultArea').classList.add('hidden');
+  }
+
+  function hideError() {
+    document.getElementById('errorMsg').classList.add('hidden');
+  }
+</script>
+</body>
+</html>
